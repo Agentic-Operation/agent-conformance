@@ -13,3 +13,9 @@ via `SPEC44X_SCHEMAS` env vars (set by `run-all.sh` / CI).
 
 Spec repos: agent-profile-management · agent-bootstrap-management · agent-discovery-card · docs: agent-standard-docs
 License: Apache-2.0
+
+## Trust model alignment
+
+Trust in Agentic Operations is a contextual, time-bounded, evidence-dependent and revocable decision — not a permanent property of an agent. This kit implements the **Context, Evidence and Evaluation** aspect of the [Agentic Operations Trust Model](https://github.com/Agentic-Operation/.github/blob/main/docs/assurance/AO-TM-001-agentic-operations-trust-model.md): the C1–C20 cross-checks, schema validators and stage-3 runtime integrity check produce the decision and outcome evidence that contextual trust evaluation consumes. Conformance evidence supports the trust decision; it is not itself a lifetime trust score. Binding invariant: **Explicit Accountability** — evidence must make every consequential action reconstructable.
+
+Org-level definition: the [trust model section of the organization profile](https://github.com/Agentic-Operation#the-agentic-operations-trust-model) · [AO-TM-001](https://github.com/Agentic-Operation/.github/blob/main/docs/assurance/AO-TM-001-agentic-operations-trust-model.md).

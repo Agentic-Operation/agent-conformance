@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- README trust-model alignment section mapping the conformance kit (Context, Evidence & Evaluation) to the Agentic Operations Trust Model (CR-AO-ORG-003).
+
 ### Changed
 
 - License unified to Apache-2.0 (CR-AO-ORG-002).
