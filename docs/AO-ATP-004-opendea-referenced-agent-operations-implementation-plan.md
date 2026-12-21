@@ -126,3 +126,9 @@ schemas or governance of either programme (per AO-CBC-001 §1).
   **Fail Closed Under Uncertainty** invariants of [AO-TM-001](https://github.com/Agentic-Operation/.github/blob/main/docs/assurance/AO-TM-001-agentic-operations-trust-model.md).
 - Conformance evidence (Phase 6) follows [AO-OAR-001](https://github.com/Agentic-Operation/.github/blob/main/docs/assurance/AO-OAR-001-operational-assurance-review.md)
   and technehub-labs CR-012 (EGV-001..012).
+
+## 10. Delivery addendum (2026-12-21)
+
+- **Phase 1 (I-1) is delivered in this repository** — `validators/check_cross_catalog_refs.py`, `tests/test_check_cross_catalog_refs.py`, `.github/workflows/cross-catalog-refs.yml`, `docs/XREF-PILOT-2026-12-21.md` — rather than in `technehub-labs/dea-governance` as §6/§7 originally proposed: the session's commit-signing service refuses technehub-labs repositories (HTTP 403). Owner decision, 2026-12-21.
+- The technehub-labs adoption path is unchanged in substance: **CR-024** (cross-catalog referential-integrity validator) remains proposed for `dea-governance`, and per-catalog gate wiring plus pilot-finding remediation remain follow-up CRs in the owning catalogs.
+- Review point 3 (Phase 1 home) is thereby resolved empirically: pilot home = `agent-conformance`; org-wide adoption home = `dea-governance` via CR-024.

@@ -1,0 +1,117 @@
+name: cross-catalog-refs
+
+# Reusable cross-catalog referential-integrity gate (AO-ATP-004 Phase 1 / I-1; pilot home agent-conformance, technehub-labs adoption via CR-024 proposal).
+#
+# Call from any catalog repository:
+#   jobs:
+#     xref:
+#       uses: Agentic-Operation/agent-conformance/.github/workflows/cross-catalog-refs.yml@main
+#       with:
+#         catalogs: '["dea-catalog-business-processes", "dea-catalog-information-assets"]'
+#         sources: '["dea-catalog-business-processes"]'
+#         strict: true
+#
+# The validator (registers/check_cross_catalog_refs.py) indexes every provided
+# catalog and fails (exit 1) on error-severity findings: XREF-001 dangling
+# references, XREF-002 retired targets, XREF-004 version-pin drift, plus
+# XREF-003 non-active targets under `strict` and XREF-005 out-of-scope
+# references under `require_all`.
+
+on:
+  workflow_call:
+    inputs:
+      catalogs:
+        description: 'JSON array of technehub-labs catalog repo names provided as reference targets'
+        required: true
+        type: string
+      sources:
+        description: 'JSON array of catalog repo names scanned as reference sources (default: all provided)'
+        required: false
+        type: string
+        default: '[]'
+      strict:
+        description: 'Treat non-active reference targets (XREF-003) as errors'
+        required: false
+        type: boolean
+        default: false
+      require_all:
+        description: 'Treat out-of-scope references (XREF-005) as errors'
+        required: false
+        type: boolean
+        default: false
+  workflow_dispatch:
+    inputs:
+      catalogs:
+        description: 'JSON array of technehub-labs catalog repo names provided as reference targets'
+        required: true
+        type: string
+        default: '["dea-catalog-business-processes", "dea-catalog-information-assets", "dea-catalog-system-functions", "dea-catalog-data-products", "dea-catalog-business-capabilities", "dea-catalog-application-components", "dea-catalog-information-classes"]'
+      sources:
+        description: 'JSON array of catalog repo names scanned as reference sources (default: all provided)'
+        required: false
+        type: string
+        default: '[]'
+      strict:
+        description: 'Treat non-active reference targets (XREF-003) as errors'
+        required: false
+        type: boolean
+        default: false
+      require_all:
+        description: 'Treat out-of-scope references (XREF-005) as errors'
+        required: false
+        type: boolean
+        default: false
+
+jobs:
+  xref:
+    name: cross-catalog referential integrity
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout validator (agent-conformance)
+        uses: actions/checkout@v4
+        with:
+          repository: Agentic-Operation/agent-conformance
+          path: conformance
+
+      - name: Checkout reference catalogs
+        env:
+          CATALOGS: ${{ inputs.catalogs }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/xref"
+          while read -r repo; do
+            echo "cloning $repo"
+            git clone --quiet --depth 1 "https://github.com/technehub-labs/${repo}.git" "$RUNNER_TEMP/xref/${repo}"
+          done < <(echo "$CATALOGS" | jq -r '.[]')
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install pyyaml pytest
+
+      - name: Validator unit tests
+        run: python3 -m pytest conformance/tests/test_check_cross_catalog_refs.py -q
+
+      - name: Run cross-catalog referential-integrity validator
+        env:
+          SOURCES: ${{ inputs.sources }}
+          STRICT: ${{ inputs.strict }}
+          REQUIRE_ALL: ${{ inputs.require_all }}
+        run: |
+          set -euo pipefail
+          ARGS=(--work-root "$RUNNER_TEMP/xref" --json --out "$RUNNER_TEMP/xref-report.json")
+          if [ "$SOURCES" != "[]" ]; then
+            while read -r repo; do ARGS+=(--source-catalog "$repo"); done < <(echo "$SOURCES" | jq -r '.[]')
+          fi
+          [ "$STRICT" = "true" ] && ARGS+=(--strict) || true
+          [ "$REQUIRE_ALL" = "true" ] && ARGS+=(--require-all) || true
+          python3 conformance/validators/check_cross_catalog_refs.py "${ARGS[@]}"
+
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: xref-report
+          path: ${{ runner.temp }}/xref-report.json
