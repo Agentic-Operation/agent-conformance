@@ -7,9 +7,9 @@ TMF-derived identifier shapes are intentionally not accepted anywhere;
 catalog-reference resolution itself is enforced by check_cross_catalog_refs.py
 (AO-ATP-004 I-1, rules XREF-001..005).
 
-The extension namespace is a PROPOSED value pending owner ratification
-(AO-ATP-004-I0-rebase-mapping.md open point OP-1): agent-card extensions are
-hosted under the OpenDEA L1 agent reference catalog.
+The extension namespace is ratified by the owner (2026-12-21, mapping OP-1):
+agent-card extensions are hosted under the Agentic-Operation org standards repo,
+since cards are Agentic-Operation assets.
 """
 
 from __future__ import annotations
@@ -20,8 +20,8 @@ import re
 OPENDEA_ID = re.compile(r"^(dea|processes|isf|capabilities):[A-Za-z0-9][A-Za-z0-9:._-]*$")
 GUARDRAIL_ID = re.compile(r"^dea:guardrail-[A-Za-z0-9-]+$")
 
-# Proposed OpenDEA extension namespace for agent cards (open point OP-1).
-EXT_NS = "https://github.com/technehub-labs/dea-catalog-agent-foundry/extensions/"
+# Ratified OpenDEA extension namespace for agent cards (mapping OP-1, 2026-12-21).
+EXT_NS = "https://github.com/Agentic-Operation/.github/extensions/"
 SKILL_DISCOVERY_URI = EXT_NS + "skill-discovery/v1"
 
 # AO-ATP-004 I-2 catalog reference block.
