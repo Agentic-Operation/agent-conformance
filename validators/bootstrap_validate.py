@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Spec-444 bootstrap validator — CI stage 2 (schema + structural rules).
+"""Agent bootstrap validator — CI stage 2 (AO-ATP-004 I-0: OpenDEA references only).
 
 Usage: bootstrap_validate.py <bootstrap.yaml> [more.yaml ...]
 Exit 0 = conformant; exit 1 = violations on stderr.
@@ -10,7 +10,8 @@ import sys
 
 import yaml
 
-SKILL_ID = re.compile(r"^(TMF-OASF [0-9]+|TMF-GB1033 F-[0-9]+|EXTENSION-[A-Za-z0-9-]+)$")
+import opendea_refs as refs  # noqa: E402  (shared OpenDEA reference primitives)
+
 CID = re.compile(r"^sha256:[a-f0-9]{64}$")
 
 
@@ -31,8 +32,8 @@ def validate(doc, errors):
 
     model_refs = set()
     for s in bp.get("skill_bindings", []):
-        if not SKILL_ID.match(s.get("skill_id", "")):
-            errors.append(f"skill_bindings: bad skill_id {s.get('skill_id')!r} (TMF prefix is part of the ID)")
+        refs.validate_entity_id(s.get("skill_id", ""), errors, "skill_bindings[].skill_id")
+        refs.validate_catalog_ref(s.get("catalog_ref"), errors, f"skill_bindings[{s.get('skill_id')}].catalog_ref")
         impl = s.get("implementation", {})
         if impl.get("adapter") in ("mlflow_model", "huggingface_pipeline") and not impl.get("model_ref"):
             errors.append(f"skill_bindings: {s.get('skill_id')} model adapter without model_ref")
