@@ -5,6 +5,7 @@
 ### Added
 
 - README trust-model alignment section mapping the conformance kit (Context, Evidence & Evaluation) to the Agentic Operations Trust Model (CR-AO-ORG-003).
+- `docs/AO-ATP-004-opendea-referenced-agent-operations-implementation-plan.md` — draft implementation plan (AO-ATP-004) for OpenDEA-referenced agent operations; D1–D3 resolved, Phase 1 (I-1 cross-catalog referential-integrity validator) pending plan approval.
 
 ### Changed
 
