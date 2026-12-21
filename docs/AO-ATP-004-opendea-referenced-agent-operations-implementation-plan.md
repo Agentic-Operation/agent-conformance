@@ -132,3 +132,10 @@ schemas or governance of either programme (per AO-CBC-001 §1).
 - **Phase 1 (I-1) is delivered in this repository** — `validators/check_cross_catalog_refs.py`, `tests/test_check_cross_catalog_refs.py`, `.github/workflows/cross-catalog-refs.yml`, `docs/XREF-PILOT-2026-12-21.md` — rather than in `technehub-labs/dea-governance` as §6/§7 originally proposed: the session's commit-signing service refuses technehub-labs repositories (HTTP 403). Owner decision, 2026-12-21.
 - The technehub-labs adoption path is unchanged in substance: **CR-024** (cross-catalog referential-integrity validator) remains proposed for `dea-governance`, and per-catalog gate wiring plus pilot-finding remediation remain follow-up CRs in the owning catalogs.
 - Review point 3 (Phase 1 home) is thereby resolved empirically: pilot home = `agent-conformance`; org-wide adoption home = `dea-governance` via CR-024.
+
+## 11. Phase 2a addendum (2026-12-21)
+
+- Owner decision: **full I-0 re-base now** (review point 1 resolved in favour of re-basing rather than quarantining the spec repos).
+- Delivered in this PR: the governing **I-0 re-base mapping specification** (`docs/AO-ATP-004-I0-rebase-mapping.md`, incl. worked-example mapping and open points OP-1..OP-7) and the **tooling-layer re-base**: new shared `validators/opendea_refs.py` (OpenDEA id shapes, guardrail refs, I-2 catalog reference block, proposed extension namespace), re-based `profile_lint.py` / `bootstrap_validate.py` / `card_validate.py`, `crosscheck.py` docstring delegation to the I-1 validator, a transitional `run-all.sh` guard (keyed on `catalog_ref` presence, removed after the spec PRs land), and `tests/test_opendea_refs.py` (13 tests; 25 total with I-1).
+- Spec-repo PRs (`agent-profile-management` → `agent-bootstrap-management` → `agent-discovery-card` → `agent-registry`) implement the mapping next; merge ordering and the transition guard are specified in mapping §5.
+- I-2 substance (catalog reference block) is embedded in the re-base via `catalog_ref`; the CR-012 amendment for `technehub-labs/dea-governance` is drafted in mapping §2/§3 and awaits owner filing (session signing refuses technehub-labs repos).

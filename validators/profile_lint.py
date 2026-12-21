@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Spec-443 profile linter — CI stage 2 validator (stdlib + jsonschema optional).
+"""Agent profile linter — CI stage 2 validator (AO-ATP-004 I-0: OpenDEA references only).
 
 Usage: profile_lint.py <profile.json> [more.json ...]
 Exit 0 = conformant; exit 1 = violations listed on stderr.
@@ -9,7 +9,8 @@ import os
 import re
 import sys
 
-SKILL_ID = re.compile(r"^(TMF-OASF [0-9]+|TMF-GB1033 F-[0-9]+|EXTENSION-[A-Za-z0-9-]+)$")
+import opendea_refs as refs  # noqa: E402  (shared OpenDEA reference primitives)
+
 UUID_V4 = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$", re.I)
 LEVELS = ["L1", "L2", "L3", "L4", "L5"]
 
@@ -38,14 +39,16 @@ def lint(doc, errors):
         errors.append("security: impact_radius High at L1 is a structural inconsistency")
     if lvl in ("L3", "L4", "L5"):
         if not sec.get("deontic_embargoes") or not sec.get("deontic_burdens"):
-            errors.append("security: >=1 embargo and >=1 burden required at L3+ (ODP-EL tokens)")
+            errors.append("security: >=1 embargo and >=1 burden required at L3+ (guardrail refs)")
+    for token in list(sec.get("deontic_embargoes", [])) + list(sec.get("deontic_burdens", [])):
+        refs.validate_guardrail_ref(token, errors, "security.deontic_constraints")
 
     tasks = set(doc.get("core_tasks", []))
     skills = doc.get("skills", [])
     bound = set()
     for s in skills:
-        if not SKILL_ID.match(s.get("id", "")):
-            errors.append(f"skills: bad skill id {s.get('id')!r} (TMF prefix is part of the ID)")
+        refs.validate_entity_id(s.get("id", ""), errors, "skills[].id")
+        refs.validate_catalog_ref(s.get("catalog_ref"), errors, f"skills[{s.get('id')}].catalog_ref")
         if s.get("bound_core_task") not in tasks:
             errors.append(f"skills: {s.get('id')} bound to unknown core task {s.get('bound_core_task')!r}")
         bound.add(s.get("bound_core_task"))

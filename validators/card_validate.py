@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Spec-445 card validator — CI stage 2 (schema + structural rules + extension checks).
+"""Agent card validator — CI stage 2 (AO-ATP-004 I-0: OpenDEA references only).
 
 Usage: card_validate.py <card.json> [more.json ...]
 Exit 0 = conformant; exit 1 = violations on stderr.
@@ -10,10 +10,11 @@ import re
 import sys
 from pathlib import Path
 
-SKILL_ID = re.compile(r"^(TMF-OASF [0-9]+|TMF-GB1033 F-[0-9]+|EXTENSION-[A-Za-z0-9-]+)$")
+import opendea_refs as refs  # noqa: E402  (shared OpenDEA reference primitives)
+
 CID = re.compile(r"^sha256:[a-f0-9]{64}$")
-EXT_NS = "https://github.com/tmforum-agents/extensions/"
-SKILL_DISCOVERY_URI = EXT_NS + "skill-discovery/v1"
+EXT_NS = refs.EXT_NS
+SKILL_DISCOVERY_URI = refs.SKILL_DISCOVERY_URI
 
 
 def validate(doc, errors):
@@ -37,15 +38,15 @@ def validate(doc, errors):
 
     tasks_bound = set()
     for s in doc.get("skills", []):
-        if not SKILL_ID.match(s.get("id", "")):
-            errors.append(f"skills: bad id {s.get('id')!r} (TMF prefix is part of the ID)")
+        refs.validate_entity_id(s.get("id", ""), errors, "skills[].id")
+        refs.validate_catalog_ref(s.get("catalog_ref"), errors, f"skills[{s.get('id')}].catalog_ref")
         tasks_bound.add(s.get("bound_core_task"))
 
     exts = doc.get("extensions", [])
     uris = [e.get("uri", "") for e in exts]
     for u in uris:
         if not u.startswith(EXT_NS):
-            errors.append(f"extensions: uri {u!r} outside TM Forum namespace {EXT_NS}")
+            errors.append(f"extensions: uri {u!r} outside OpenDEA extension namespace {EXT_NS}")
     sd = [e for e in exts if e.get("uri") == SKILL_DISCOVERY_URI]
     if sd and sd[0].get("params", {}).get("skillDiscovery") and not sd[0]["params"].get("discoveryEndpoint"):
         errors.append("skillDiscovery: true requires params.discoveryEndpoint")
@@ -54,7 +55,9 @@ def validate(doc, errors):
             errors.append("autonomyCaseRef required at L3+")
         dc = doc.get("deonticConstraints", {})
         if not dc.get("embargoes") or not dc.get("burdens"):
-            errors.append("deonticConstraints: >=1 embargo and >=1 burden required at L3+")
+            errors.append("deonticConstraints: >=1 embargo and >=1 burden required at L3+ (guardrail refs)")
+        for token in list(dc.get("embargoes", [])) + list(dc.get("burdens", [])):
+            refs.validate_guardrail_ref(token, errors, "deonticConstraints")
 
     ei = [e for e in exts if "environment-instances" in (e.get("uri") or "")]
     if c.get("mobility") != "Static" and not ei:

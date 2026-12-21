@@ -1,8 +1,13 @@
 #!/usr/bin/env python3
-"""Triad cross-check validator (Spec-443/444/445 join keys; manifest: spec/annexes/cross-check-manifest.md).
+"""Triad cross-check validator (agent profile / bootstrap / card join keys; manifest: spec/annexes/cross-check-manifest.md).
 
 Usage: crosscheck.py --profile profile.json --bootstrap bootstrap.yaml --card card.json
 Exit 0 = all joins pass.
+
+Catalog-reference joins (AO-ATP-004 C21-C24) are enforced separately by
+check_cross_catalog_refs.py (I-1); identifier shapes and catalog_ref blocks
+by opendea_refs.py (I-0/I-2). This validator compares join keys across the
+three artifacts only.
 """
 import argparse
 import json
