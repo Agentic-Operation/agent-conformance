@@ -38,6 +38,30 @@ Referenceability follows the owning catalog's index `state` where declared
 (`canonical` admission wins over record-level `lifecycle_status`, per the CR-022
 index-truth verdict); otherwise the record-level `lifecycle_status` governs.
 
+**Temporal semantics (identity in time).** A reference block is a **historical
+assertion as of the referencing artifact's content identifier**: it records what
+was referenced, in which catalog, at which pinned version, in which lifecycle
+state, when the referencing artifact was rooted (`id` + `uuid` + `version` +
+CID). Consequently:
+
+1. **Upstream change does not retroactively invalidate the referencing
+   artifact's rooted identity.** A catalog revision, retirement or re-id upstream
+   cannot rewrite a reference already frozen into a content-addressed artifact;
+   the original linkage remains traceable from the artifact itself.
+2. **Upstream change triggers re-validation of continued use, not identity
+   breakage.** Re-running the CR-024 gate against newer catalog states surfaces
+   XREF-002/003/004 findings, which are re-validation signals for continued
+   operation (and may require re-certification), not defects in the rooted
+   artifact's identity.
+3. **References are one-way and embedded.** The block travels inside the
+   referencing artifact; owning catalogs never store back-references to
+   consuming assets. "Which assets reference this entity?" is answered by
+   scanning artifacts, not by upstream state — no hard link in either direction.
+4. **Resolution is as-of-pin; runtime never resolves references.** Validation
+   resolves a block against the pinned catalog state (historical resolution);
+   a deployed runtime must not resolve catalog references at all, so upstream
+   outages or changes cannot affect a running agent.
+
 Enforcement: the cross-catalog referential-integrity validator (CR-024,
 `check_cross_catalog_refs.py`, rules XREF-001..005) is the reference
 implementation; per-catalog CI gates call the reusable workflow. Pin enforcement

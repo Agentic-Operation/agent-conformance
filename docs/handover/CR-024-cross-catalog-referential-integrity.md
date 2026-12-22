@@ -53,6 +53,15 @@ are OpenDEA cardinal catalogs per the AO-ATP-004 principle.
    `**/research/` files are excluded from indexing and sources by default
    (`--include-research` opts in).
 4. Record-local `dea:relationship-*` ids are exempt from resolution.
+5. **Temporal semantics (identity in time).** The rules evaluate references as
+   assertions made at reference time against pinned catalog states. Findings on
+   a re-run against newer catalog states (XREF-002/003/004) are re-validation
+   signals for continued use — they do not retroactively invalidate the
+   referencing artifact's rooted identity (`id` + `uuid` + `version` + CID),
+   which remains immutable and traceable. References are one-way and embedded
+   in the referencing artifact (catalogs never store back-references), resolution
+   is as-of-pin, and runtimes never resolve catalog references. See CR-025
+   (proposed EGV-013) for the normative statement.
 
 ## Pilot evidence
 
