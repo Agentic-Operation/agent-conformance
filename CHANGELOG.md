@@ -11,6 +11,7 @@
 
 ### Changed
 
+- **AO-ATP-004 I-0 transition complete** (2026-12-22): the `run-all.sh` transition guard is removed now that all three spec-repo re-base PRs have merged (agent-profile-management#8, agent-bootstrap-management#7, agent-discovery-card#7) — the per-artifact gates (profile_lint / bootstrap_validate / card_validate) now run unconditionally, and the header comment updated to C1–C24. Verified end-to-end against the merged `main` branches: all three validators OK, stage-3 integrity verified, 23 spec-repo tests passed, crosscheck all joins pass (`ALL TRIAD CHECKS PASSED`). Also in this cycle: OP-5 erratum (#7) applied the `component_relationship` rename to the canonical `card_validate.py` + test fixtures.
 - License unified to Apache-2.0 (CR-AO-ORG-002).
 
 ### Added (Phase 2 reshape)
