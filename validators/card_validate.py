@@ -33,8 +33,8 @@ def validate(doc, errors):
     lvl = c.get("autonomy_level")
     if c.get("agency_class") == "Non-Agentic AI" and lvl in ("L3", "L4", "L5"):
         errors.append("classification: Non-Agentic AI cannot exceed L2")
-    if c.get("oda_relationship") != "Standalone" and not doc.get("defaultDataContracts"):
-        errors.append("defaultDataContracts required when oda_relationship != Standalone (M-cond)")
+    if c.get("component_relationship", "standalone") != "standalone" and not doc.get("defaultDataContracts"):
+        errors.append("defaultDataContracts required when component_relationship != standalone (M-cond)")
 
     tasks_bound = set()
     for s in doc.get("skills", []):
