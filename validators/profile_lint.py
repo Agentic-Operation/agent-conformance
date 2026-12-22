@@ -30,6 +30,23 @@ def lint(doc, errors):
         errors.append("classification: autonomy_level must be L1..L5")
     if c.get("agency_class") == "Non-Agentic AI" and lvl in ("L3", "L4", "L5"):
         errors.append("classification: Non-Agentic AI cannot exceed L2")
+    comp = doc.get("components", {})
+    if c.get("agency_class") == "Agentic AI":
+        for mod, evidence in (("reasoning_module", "sub_functions"), ("planning_module", "logic_structure")):
+            m = comp.get(mod) or {}
+            if not m.get("present"):
+                errors.append(f"classification: Agentic AI requires an active {mod} ([M] §3.1)")
+            elif not m.get(evidence):
+                errors.append(f"classification: {mod} present but stub — missing {evidence} evidence (§3.1 activeness)")
+        lm = comp.get("learning_module")
+        learning_cond = (c.get("intelligence_class") in ("Learning", "Utility-Based Learning")
+                         or bool(doc.get("learning_metrics")))
+        if lm is None:
+            errors.append("classification: Agentic AI must declare learning_module (§3.1): present, or present:false with justification")
+        elif learning_cond and not lm.get("present"):
+            errors.append("classification: Learning Module [M-cond] required (intelligence_class or §9.2 metrics) but absent")
+        elif not lm.get("present") and not str(lm.get("justification") or "").strip():
+            errors.append("classification: absent Learning Module requires a non-empty justification (§3.1)")
     if c.get("automation_role") == "Orchestrator Agent":
         if doc.get("coordination", {}).get("posture") != "Orchestrates other agents":
             errors.append("classification: Orchestrator Agent requires coordination posture 'Orchestrates other agents'")
