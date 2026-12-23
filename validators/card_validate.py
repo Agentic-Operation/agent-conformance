@@ -63,9 +63,34 @@ def validate(doc, errors):
     if c.get("mobility") != "Static" and not ei:
         errors.append("[EXT] environment-instances extension required when mobility != Static")
     if ei:
+        runtime_fields = (
+            "instance_id", "deployed_version", "artifact_cid", "card_cid", "url",
+            "health", "last_check", "rollout_state", "autonomyCaseRef",
+        )
         for env in ei[0].get("params", {}).get("environments", []):
-            if not env.get("environment") or not env.get("instance_id"):
-                errors.append("[EXT] environment-instances entry missing environment/instance_id")
+            if not env.get("environment"):
+                errors.append("[EXT] environment-instances entry missing environment")
+                continue
+            status = env.get("status")
+            if status not in ("planned", "deployed"):
+                errors.append(
+                    f"[EXT] environment-instances {env.get('environment')}: "
+                    "status must be planned or deployed"
+                )
+            elif status == "planned":
+                present = [field for field in runtime_fields if field in env]
+                if present:
+                    errors.append(
+                        f"[EXT] planned environment {env.get('environment')} "
+                        f"must not assert runtime evidence: {present}"
+                    )
+            else:
+                missing = [field for field in runtime_fields if not env.get(field)]
+                if missing:
+                    errors.append(
+                        f"[EXT] deployed environment {env.get('environment')} "
+                        f"missing runtime evidence: {missing}"
+                    )
 
     mg = [e for e in exts if "model-governance" in (e.get("uri") or "")]
     if mg:
