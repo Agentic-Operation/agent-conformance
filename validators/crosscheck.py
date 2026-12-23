@@ -73,8 +73,29 @@ def main():
     for ext in c.get("extensions", []):
         if "environment-instances" in (ext.get("uri") or ""):
             card_envs = {e.get("environment") for e in ext.get("params", {}).get("environments", [])}
-    if envs and card_envs and not envs <= card_envs:
-        errors.append(f"C20 environment names mismatch: profile {envs} vs card {card_envs}")
+    bootstrap_envs = {e.get("name") for e in bp.get("environments", []) if e.get("name")}
+    if envs or bootstrap_envs or card_envs:
+        if not (envs == bootstrap_envs == card_envs):
+            errors.append(
+                f"C20 environment names mismatch: profile {envs}, "
+                f"bootstrap {bootstrap_envs}, card {card_envs}"
+            )
+
+    # C25: the same skill reference must carry the same complete catalog_ref
+    # in all three artifacts, not merely the same skill identifier.
+    p_refs = {s["id"]: s.get("catalog_ref") for s in p.get("skills", [])}
+    b_refs = {s["skill_id"]: s.get("catalog_ref") for s in bp.get("skill_bindings", [])}
+    c_refs = {s["id"]: s.get("catalog_ref") for s in c.get("skills", [])}
+    for skill_id in sorted(p_skills & b_skills & c_skills):
+        refs = {
+            "profile": p_refs.get(skill_id),
+            "bootstrap": b_refs.get(skill_id),
+            "card": c_refs.get(skill_id),
+        }
+        if any(ref is None for ref in refs.values()):
+            errors.append(f"C25 {skill_id}: catalog_ref missing from one or more artifacts")
+        elif not (refs["profile"] == refs["bootstrap"] == refs["card"]):
+            errors.append(f"C25 {skill_id}: catalog_ref differs across triad: {refs}")
 
     if errors:
         for e in errors:
